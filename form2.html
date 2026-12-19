@@ -158,7 +158,7 @@ var CLOSED_MODES = ['general', 'safety', 'ask'];
 // （2026-10-02：貼ったはずの版かどうかを確かめる手だてが無く、困りました）
 // 2026-11-04　この字が 10-28a のまま残っていた。確かめるために置いた字が、
 // 確かめられない状態になっていた。公開するたびに、ここも直す。
-var FORM_VERSION = 'form2 2026-11-05b';
+var FORM_VERSION = 'form2 2026-12-19a';
 
 /* ============================================================
    起動
@@ -192,7 +192,13 @@ function boot() {
 function show(html) {
   document.getElementById('status').classList.add('hidden');
   var app = document.getElementById('app');
-  app.innerHTML = html;
+  // 【2026-12-19】版の字を、画面のいちばん下に小さく出します。
+  //   ここに置いてあった FORM_VERSION は、**どこにも出ていませんでした。**
+  //   「貼り替えたあと、この字が出ているかで確かめられる」と書いてあったのに、
+  //   確かめる手だてが無いままでした（2026-11-04 の注意書きと同じことが起きていました）。
+  app.innerHTML = html
+    + '<p style="margin:24px 0 0;text-align:center;font-size:11px;color:#9a9288">'
+    + FORM_VERSION + '</p>';
   app.classList.remove('hidden');
   window.scrollTo(0, 0);
 }
@@ -660,6 +666,9 @@ function prefillArea() {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken: idToken })
   }).then(function (r) { return r.json(); }).then(function (d) {
+    // 【2026-12-19　TK-140「ウ」】開いた時点で、受け付けていないことをお伝えします。
+    //   記入し終えてから断るのは、いちばんつらい形です。
+    if (d && d.callPaused) { show(viewCallPaused()); return; }
     if (!d || !d.found || !d.prefecture) return;
     if (PREFS.indexOf(d.prefecture) < 0) return;
     sel.value = d.prefecture;
@@ -781,6 +790,15 @@ function submitForm(kind) {
     headers: { 'Content-Type': 'application/json' },
     body: JSON.stringify({ idToken: idToken, mode: kind, fields: f })
   }).then(function (r) {
+    // 【2026-12-19　質問票 TK-140「ウ」（越前谷さんの決め）】
+    //   相談の受付を休ませている間は、「お電話の日時を決める画面」だけ受け付けません。
+    //   中継役が 503 と error:"paused" を返します。**送れなかったことを、はっきり出します。**
+    if (r.status === 503) {
+      return r.json().catch(function () { return {}; }).then(function (d) {
+        if (d && d.error === 'paused') { throw new Error('paused'); }
+        throw new Error('status 503');
+      });
+    }
     if (!r.ok) throw new Error('status ' + r.status);
     if (kind === 'survey') return;   // アンケートはトークに何も出さない（Difyを動かさない）
     return liff.sendMessages([{ type: 'text', text: MARKER[kind] || MARKER.general }]).catch(function(){});
@@ -789,12 +807,28 @@ function submitForm(kind) {
     setTimeout(function () { try { liff.closeWindow(); } catch (e) {} }, 6000);
   }).catch(function (e) {
     console.log(e);
+    if (e && e.message === 'paused') { show(viewCallPaused()); return; }
     if (btn) { btn.disabled = false; btn.textContent = 'もう一度送る'; }
     var el = document.getElementById('e-all');
     if (el) { el.textContent = '送信できませんでした。通信の状態をご確認のうえ、もう一度お試しください。'; el.className = 'err on'; }
   });
 }
  
+/* 【2026-12-19　TK-140「ウ」】お電話のご予約を、いま受け付けていないときの画面。
+   **お待たせしたまま終わらせません。**窓口の番号を必ず出します。 */
+function viewCallPaused() {
+  return '<div class="done"><h2>いまは、お電話のご予約を受け付けていません</h2>'
+    + '<p>申し訳ありません。相談員の受付を一時的にお休みしています。'
+    + 'お約束の時間をお守りできないため、いまはご予約をお受けしていません。</p>'
+    + '<p>お急ぎのときは、下記をご利用ください。</p>'
+    + '<p>・どんなことでも　よりそいホットライン　0120-279-338（24時間・無料）<br>'
+    + '・配偶者やパートナーからの暴力　DV相談＋　0120-279-889（24時間・無料）<br>'
+    + '・18歳までの方　24時間子供SOSダイヤル　0120-0-78310（24時間・無料）</p>'
+    + '<p>いのちに関わる緊急のときは119番、事件や事故のときは110番にお電話ください。</p>'
+    + '<p>お伝えしておきたいことがあれば、トークの「お伝えしたいこと・状況の変化」から'
+    + 'お書きいただけます。そちらは、いまもお受けしています。</p></div>';
+}
+
 /* 送信後の画面。ここでトークの消し方をお伝えする。 */
 function viewDone(kind) {
   if (kind === 'survey') {
