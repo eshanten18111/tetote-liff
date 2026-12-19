@@ -48,6 +48,14 @@
   .q{font-weight:600;font-size:15px;margin:0 0 4px}
   .hint{color:var(--sub);font-size:13px;margin:0 0 10px}
   .req{color:var(--req);font-size:12px;margin-left:4px;font-weight:600}
+  /* 2026-12-19　ご利用案内のたたむ所（越前谷さんの決め「分けていいし、折りたたんで欲しい」） */
+  details.more{margin:0 0 12px}
+  details.more>summary{cursor:pointer;font-size:13px;font-weight:600;color:var(--accent);
+    list-style:none;padding:9px 12px;border:1px solid var(--line);border-radius:9px;background:#fff}
+  details.more>summary::-webkit-details-marker{display:none}
+  details.more>summary::after{content:'　＋ ひらく'}
+  details.more[open]>summary::after{content:'　− とじる'}
+  details.more[open]>summary{margin-bottom:10px}
   label.opt{display:flex;align-items:flex-start;gap:10px;padding:11px 12px;margin-bottom:8px;
     border:1px solid var(--line);border-radius:9px;background:#fff;cursor:pointer}
   label.opt:last-child{margin-bottom:0}
@@ -80,7 +88,7 @@
 <body>
 <div class="wrap">
   <div id="app" class="hidden"></div>
-  <div id="status">読み込んでいます…<br><span style="font-size:11px;color:#9a9288">form2 2026-12-19c</span></div>
+  <div id="status">読み込んでいます…<br><span style="font-size:11px;color:#9a9288">form2 2026-12-19d</span></div>
 </div>
  
 <script src="https://static.line-scdn.net/liff/edge/2/sdk.js"></script>
@@ -158,7 +166,7 @@ var CLOSED_MODES = ['general', 'safety', 'ask'];
 // （2026-10-02：貼ったはずの版かどうかを確かめる手だてが無く、困りました）
 // 2026-11-04　この字が 10-28a のまま残っていた。確かめるために置いた字が、
 // 確かめられない状態になっていた。公開するたびに、ここも直す。
-var FORM_VERSION = 'form2 2026-12-19c';
+var FORM_VERSION = 'form2 2026-12-19d';
 
 /* ============================================================
    起動
@@ -439,38 +447,56 @@ function fieldNote() {
 function fieldGuide() {
   return '<div class="card">'
   + '<p class="q">はじめにお読みください</p>'
+  // いちばん大事な3つは、たたまずに出します。
+  // たたむのは、そのあとの細かい所です（2026-12-19　越前谷さんの決め）。
   + '<p class="hint">'
   +   '<b>はじめにお話をうかがうのは AI（人工知能）です。</b>'
-  +   'お困りのことをお聞きして、いっしょに整理します。'
-  +   'お話をうかがったうえで、必要なときは相談員（人）におつなぎします。'
-  +   'つなぐかどうか、どう対応するかを決めるのは、AIではなく人です。'
+  +   '必要なときは相談員（人）におつなぎします。つなぐかどうかを決めるのは、AIではなく人です。'
   + '</p>'
   + '<p class="hint">'
-  +   'ご記入いただいた内容は、お困りのことをうかがって整理するため、'
-  +   '必要なときに相談員がご連絡してご相談にあたるため、'
-  +   'そして<b>記録として残し、担当の相談員が読むため</b>に使います。'
-  +   'お名前（本名）とお電話番号は、うかがいません。'
-  + '</p>'
-  + '<p class="hint">'
-  +   '<b>お話は記録に残ります。</b>2回目以降は、前回までのお話の整理を踏まえてお答えします。'
-  +   '記録は、最後のお話から5年で消します。'
+  +   '<b>お話は記録に残り、担当の相談員が読みます。</b>'
+  +   '2回目以降は、前回までのお話の整理を踏まえてお答えします。'
   + '</p>'
   + '<p class="hint">'
   +   'お話ししたことを、ご本人の同意なく他の機関へお伝えすることはありません。'
   +   '<b>ただし、いのちや身体の安全が害されるおそれがあると判断した場合には、'
   +   'ご本人の同意がなくても、警察・消防・自治体などへ連絡することがあります。</b>'
-  +   'その場合も、できるかぎり、連絡する前にご本人にお伝えします。'
   + '</p>'
-  + '<p class="hint">'
-  +   'お返事まで30秒ほどお時間をいただくことがあります。'
-  +   '相談が混み合っているときは、すぐにお返事できないことがあります。'
-  + '</p>'
-  + '<p class="hint">'
-  +   'いますぐ、いのちに関わるときは　119番（救急）／110番（警察）／'
-  +   'よりそいホットライン 0120-279-338／DV相談＋ 0120-279-889／'
-  +   '24時間子供SOSダイヤル 0120-0-78310'
-  + '</p>'
-  + '<p class="q">確認<span class="req">必須</span></p>'
+  + '<details class="more">'
+  +   '<summary>くわしいご案内</summary>'
+  +   '<p class="hint">'
+  +     '<b>うかがう内容と、その使いみち</b><br>'
+  +     'お呼びするお名前（本名でなくて大丈夫です）と、お住まいの都道府県などをうかがいます。'
+  +     'お住まいに合った窓口をお伝えするために使います。'
+  +     'お名前（本名）とお電話番号は、うかがいません。<br>'
+  +     'ご記入いただいた内容は、お困りのことをうかがって整理するため、'
+  +     '必要なときに相談員がご連絡してご相談にあたるため、'
+  +     'そして記録として残し、担当の相談員が読むために使います。'
+  +   '</p>'
+  +   '<p class="hint">'
+  +     '<b>記録のこと</b><br>'
+  +     '記録は、最後のお話から5年で消します。'
+  +     'いただいた文を、私たちがAIの学習に使うことはありません。'
+  +   '</p>'
+  +   '<p class="hint">'
+  +     '<b>警察などへ連絡するとき</b><br>'
+  +     'その場合も、できるかぎり、連絡する前にご本人にお伝えします。'
+  +   '</p>'
+  +   '<p class="hint">'
+  +     '<b>お返事の時間</b><br>'
+  +     'お返事まで30秒ほどお時間をいただくことがあります。'
+  +     '相談が混み合っているときは、すぐにお返事できないことがあります。'
+  +     '相談員からのご連絡は、受付の時間の中でのご連絡になります。'
+  +   '</p>'
+  +   '<p class="hint">'
+  +     '<b>いますぐ、いのちに関わるとき</b><br>'
+  +     '119番（救急）／110番（警察）<br>'
+  +     'よりそいホットライン 0120-279-338<br>'
+  +     'DV相談＋ 0120-279-889<br>'
+  +     '24時間子供SOSダイヤル 0120-0-78310'
+  +   '</p>'
+  + '</details>'
+  + '<p class="q">ご利用案内の確認<span class="req">必須</span></p>'
   + '<label class="opt"><input type="checkbox" id="agree"><span>上記を読み、この相談を始めることに同意します</span></label>'
   + '<p class="err" id="e-agree">チェックをお願いします。</p>'
   + '</div>';
@@ -478,7 +504,7 @@ function fieldGuide() {
 
 function fieldConsent() {
   return '<div class="card">'
-  + '<p class="q">確認<span class="req">必須</span></p>'
+  + '<p class="q">ご連絡の確認<span class="req">必須</span></p>'
   + '<p class="hint">ご記入いただいた内容は、担当者がご相談にあたるためだけに使います。'
   + 'ご本人の同意なく他の機関へお伝えすることはありません。'
   + 'ただし、いのちに関わる危険があると判断した場合には、'
